@@ -91,6 +91,25 @@ export function App() {
   const progressPct =
     occupiedSlots > 0 ? Math.round((placedVillagers / occupiedSlots) * 100) : 0;
 
+  const hiddenEnchantmentIds = useMemo(
+    () => new Set(hall.hiddenEnchantmentIds ?? []),
+    [hall.hiddenEnchantmentIds]
+  );
+
+  const handleToggleHideEnchantment = (enchantmentId: string) => {
+    setHall((prev) => {
+      const current = prev.hiddenEnchantmentIds ?? [];
+      const exists = current.includes(enchantmentId);
+      const next = exists
+        ? current.filter((id) => id !== enchantmentId)
+        : [...current, enchantmentId];
+      return {
+        ...prev,
+        hiddenEnchantmentIds: next.length > 0 ? next : undefined,
+      };
+    });
+  };
+
   // Bay operations
   const handleAddBay = (capacity: SwapperCapacity) => {
     const num = hall.bays.length + 1;
@@ -444,6 +463,8 @@ export function App() {
         <TradeCatalog
           placedEnchantmentIds={placedEnchantmentIds}
           plannedEnchantmentIds={plannedEnchantmentIds}
+          hiddenEnchantmentIds={hiddenEnchantmentIds}
+          onToggleHideEnchantment={handleToggleHideEnchantment}
           onQuickAdd={handleQuickAdd}
           onDragStartPayload={handleDragStartPayload}
         />
@@ -595,6 +616,8 @@ export function App() {
         <EnchantmentChecklistModal
           placedEnchantmentIds={placedEnchantmentIds}
           plannedEnchantmentIds={plannedEnchantmentIds}
+          hiddenEnchantmentIds={hiddenEnchantmentIds}
+          onToggleHideEnchantment={handleToggleHideEnchantment}
           onQuickAddEnchantment={handleQuickAdd}
           onClose={() => setShowChecklist(false)}
         />

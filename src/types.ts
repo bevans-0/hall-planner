@@ -89,6 +89,7 @@ export interface HallBay {
 export interface TradingHallState {
   hallName: string;
   bays: HallBay[];
+  hiddenEnchantmentIds?: string[];
 }
 
 export interface DragPayload {

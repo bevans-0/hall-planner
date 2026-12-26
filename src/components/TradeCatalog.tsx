@@ -1,11 +1,13 @@
 import React, { useMemo, useState } from 'react';
-import { Check, GripVertical, Plus, Search, X } from 'lucide-react';
+import { Check, Eye, EyeOff, GripVertical, Plus, Search, X } from 'lucide-react';
 import { MAX_ENCHANTMENTS, PROFESSIONS } from '../data/minecraftTrades';
 import type { DragPayload, EnchantmentCategory, ProfessionId } from '../types';
 
 interface TradeCatalogProps {
   placedEnchantmentIds: Set<string>;
   plannedEnchantmentIds: Set<string>;
+  hiddenEnchantmentIds: Set<string>;
+  onToggleHideEnchantment: (enchantmentId: string) => void;
   onQuickAdd: (payload: DragPayload) => void;
   onDragStartPayload: (e: React.DragEvent, payload: DragPayload) => void;
 }
@@ -26,18 +28,22 @@ const ENCHANT_CATEGORIES: ('All' | EnchantmentCategory)[] = [
 export const TradeCatalog: React.FC<TradeCatalogProps> = ({
   placedEnchantmentIds,
   plannedEnchantmentIds,
+  hiddenEnchantmentIds,
+  onToggleHideEnchantment,
   onQuickAdd,
   onDragStartPayload,
 }) => {
   const [tab, setTab] = useState<CatalogTab>('enchants');
   const [query, setQuery] = useState('');
   const [enchantCategory, setEnchantCategory] = useState<'All' | EnchantmentCategory>('All');
+  const [showHidden, setShowHidden] = useState(false);
   const [selectedProfession, setSelectedProfession] = useState<'all' | ProfessionId>('all');
 
   const q = query.trim().toLowerCase();
 
   const filteredEnchants = useMemo(() => {
     return MAX_ENCHANTMENTS.filter((ench) => {
+      if (!showHidden && hiddenEnchantmentIds.has(ench.id)) return false;
       if (enchantCategory !== 'All' && ench.category !== enchantCategory) return false;
       if (!q) return true;
       return (
@@ -47,7 +53,7 @@ export const TradeCatalog: React.FC<TradeCatalogProps> = ({
         ench.keywords.some((k) => k.includes(q))
       );
     });
-  }, [q, enchantCategory]);
+  }, [q, enchantCategory, showHidden, hiddenEnchantmentIds]);
 
   const filteredTrades = useMemo(() => {
     return PROFESSIONS.flatMap((prof) => {
@@ -137,6 +143,18 @@ export const TradeCatalog: React.FC<TradeCatalogProps> = ({
                 {cat}
               </button>
             ))}
+            {hiddenEnchantmentIds.size > 0 && (
+              <button
+                type="button"
+                className={`chip ${showHidden ? 'active' : ''}`}
+                onClick={() => setShowHidden((v) => !v)}
+                title={showHidden ? 'Hide hidden enchantments' : 'Show hidden enchantments'}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+              >
+                {showHidden ? <Eye size={11} /> : <EyeOff size={11} />}
+                Hidden ({hiddenEnchantmentIds.size})
+              </button>
+            )}
           </div>
         )}
 
@@ -165,6 +183,7 @@ export const TradeCatalog: React.FC<TradeCatalogProps> = ({
           filteredEnchants.map((ench) => {
             const isPlaced = placedEnchantmentIds.has(ench.id);
             const isPlanned = plannedEnchantmentIds.has(ench.id);
+            const isHidden = hiddenEnchantmentIds.has(ench.id);
             const payload: DragPayload = {
               source: 'palette-enchantment',
               professionId: 'librarian',
@@ -175,6 +194,7 @@ export const TradeCatalog: React.FC<TradeCatalogProps> = ({
               <div
                 key={ench.id}
                 className="draggable-item"
+                style={isHidden ? { opacity: 0.55 } : undefined}
                 draggable
                 onDragStart={(e) => onDragStartPayload(e, payload)}
                 title={`Drag ${ench.name} (Librarian) to a slot`}
@@ -206,6 +226,15 @@ export const TradeCatalog: React.FC<TradeCatalogProps> = ({
                       Planned
                     </span>
                   ) : null}
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-icon"
+                    onClick={() => onToggleHideEnchantment(ench.id)}
+                    title={isHidden ? `Unhide ${ench.name}` : `Hide ${ench.name}`}
+                    aria-label={isHidden ? `Unhide ${ench.name}` : `Hide ${ench.name}`}
+                  >
+                    {isHidden ? <Eye size={13} /> : <EyeOff size={13} />}
+                  </button>
                   <button
                     type="button"
                     className="btn btn-sm btn-icon"

@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { Check, Plus, X } from 'lucide-react';
+import { Check, Eye, EyeOff, Plus, X } from 'lucide-react';
 import { MAX_ENCHANTMENTS } from '../data/minecraftTrades';
 import type { DragPayload } from '../types';
 
 interface EnchantmentChecklistModalProps {
   placedEnchantmentIds: Set<string>;
   plannedEnchantmentIds: Set<string>;
+  hiddenEnchantmentIds: Set<string>;
+  onToggleHideEnchantment: (enchantmentId: string) => void;
   onQuickAddEnchantment: (payload: DragPayload) => void;
   onClose: () => void;
 }
@@ -13,12 +15,19 @@ interface EnchantmentChecklistModalProps {
 export const EnchantmentChecklistModal: React.FC<EnchantmentChecklistModalProps> = ({
   placedEnchantmentIds,
   plannedEnchantmentIds,
+  hiddenEnchantmentIds,
+  onToggleHideEnchantment,
   onQuickAddEnchantment,
   onClose,
 }) => {
-  const [statusFilter, setStatusFilter] = useState<'all' | 'missing' | 'placed'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'missing' | 'placed' | 'hidden'>('all');
+
+  const visibleEnchants = MAX_ENCHANTMENTS.filter((e) => !hiddenEnchantmentIds.has(e.id));
 
   const items = MAX_ENCHANTMENTS.filter((e) => {
+    const isHidden = hiddenEnchantmentIds.has(e.id);
+    if (statusFilter === 'hidden') return isHidden;
+    if (isHidden) return false;
     const isPlaced = placedEnchantmentIds.has(e.id);
     const isPlanned = plannedEnchantmentIds.has(e.id);
     if (statusFilter === 'missing') return !isPlaced && !isPlanned;
@@ -26,11 +35,11 @@ export const EnchantmentChecklistModal: React.FC<EnchantmentChecklistModalProps>
     return true;
   });
 
-  const totalLib = MAX_ENCHANTMENTS.length;
-  const coveredLib = MAX_ENCHANTMENTS.filter(
+  const totalLib = visibleEnchants.length;
+  const coveredLib = visibleEnchants.filter(
     (e) => placedEnchantmentIds.has(e.id) || plannedEnchantmentIds.has(e.id)
   ).length;
-  const placedLib = MAX_ENCHANTMENTS.filter(
+  const placedLib = visibleEnchants.filter(
     (e) => placedEnchantmentIds.has(e.id)
   ).length;
 
@@ -45,6 +54,7 @@ export const EnchantmentChecklistModal: React.FC<EnchantmentChecklistModalProps>
             <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
               Vanilla Librarian max enchants: <strong>{placedLib}</strong> placed ·{' '}
               <strong>{coveredLib}</strong>/{totalLib} planned
+              {hiddenEnchantmentIds.size > 0 ? ` · ${hiddenEnchantmentIds.size} hidden` : ''}
             </div>
           </div>
           <button type="button" className="btn btn-sm btn-icon" onClick={onClose}>
@@ -60,7 +70,7 @@ export const EnchantmentChecklistModal: React.FC<EnchantmentChecklistModalProps>
                 className={`chip ${statusFilter === 'all' ? 'active' : ''}`}
                 onClick={() => setStatusFilter('all')}
               >
-                All ({items.length})
+                All ({visibleEnchants.length})
               </button>
               <button
                 type="button"
@@ -76,6 +86,13 @@ export const EnchantmentChecklistModal: React.FC<EnchantmentChecklistModalProps>
               >
                 Placed
               </button>
+              <button
+                type="button"
+                className={`chip ${statusFilter === 'hidden' ? 'active' : ''}`}
+                onClick={() => setStatusFilter('hidden')}
+              >
+                Hidden ({hiddenEnchantmentIds.size})
+              </button>
             </div>
           </div>
 
@@ -83,6 +100,7 @@ export const EnchantmentChecklistModal: React.FC<EnchantmentChecklistModalProps>
             {items.map((ench) => {
               const isPlaced = placedEnchantmentIds.has(ench.id);
               const isPlanned = plannedEnchantmentIds.has(ench.id);
+              const isHidden = hiddenEnchantmentIds.has(ench.id);
 
               return (
                 <div
@@ -90,6 +108,7 @@ export const EnchantmentChecklistModal: React.FC<EnchantmentChecklistModalProps>
                   className={`checklist-item ${
                     isPlaced ? 'is-placed' : isPlanned ? 'is-planned' : ''
                   }`}
+                  style={isHidden ? { opacity: 0.6 } : undefined}
                 >
                   <div style={{ minWidth: 0 }}>
                     <div style={{ fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -100,28 +119,40 @@ export const EnchantmentChecklistModal: React.FC<EnchantmentChecklistModalProps>
                     </div>
                   </div>
 
-                  {isPlaced ? (
-                    <span className="badge badge-emerald">
-                      <Check size={10} /> Placed
-                    </span>
-                  ) : isPlanned ? (
-                    <span className="badge badge-amber">Planned</span>
-                  ) : (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+                    {isPlaced ? (
+                      <span className="badge badge-emerald">
+                        <Check size={10} /> Placed
+                      </span>
+                    ) : isPlanned ? (
+                      <span className="badge badge-amber">Planned</span>
+                    ) : !isHidden ? (
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-icon"
+                        title={`Add ${ench.name} to next open slot`}
+                        onClick={() =>
+                          onQuickAddEnchantment({
+                            source: 'palette-enchantment',
+                            professionId: 'librarian',
+                            enchantment: ench,
+                          })
+                        }
+                      >
+                        <Plus size={12} />
+                      </button>
+                    ) : null}
+
                     <button
                       type="button"
                       className="btn btn-sm btn-icon"
-                      title={`Add ${ench.name} to next open slot`}
-                      onClick={() =>
-                        onQuickAddEnchantment({
-                          source: 'palette-enchantment',
-                          professionId: 'librarian',
-                          enchantment: ench,
-                        })
-                      }
+                      title={isHidden ? `Unhide ${ench.name}` : `Hide ${ench.name}`}
+                      aria-label={isHidden ? `Unhide ${ench.name}` : `Hide ${ench.name}`}
+                      onClick={() => onToggleHideEnchantment(ench.id)}
                     >
-                      <Plus size={12} />
+                      {isHidden ? <Eye size={12} /> : <EyeOff size={12} />}
                     </button>
-                  )}
+                  </div>
                 </div>
               );
             })}
