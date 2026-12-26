@@ -1,7 +1,7 @@
 :root {
   /* Dark Gray & Black Theme with Blue Accents + Yellow/Green Status */
-  --bg-black: #0b0d10;
-  --bg-app: #1e1e1f;
+  --bg-black: #131313;
+  --bg-app: #000000;
   --bg-panel: #0e1014;
   --bg-card: #1a1d24;
   --bg-card-hover: #232730;
