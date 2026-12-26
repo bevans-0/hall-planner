@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Check, Eye, EyeOff, Plus, X } from 'lucide-react';
-import { MAX_ENCHANTMENTS } from '../data/minecraftTrades';
+import { getEnchantmentRollOdds, MAX_ENCHANTMENTS } from '../data/minecraftTrades';
 import type { DragPayload } from '../types';
 
 interface EnchantmentChecklistModalProps {
@@ -101,6 +101,7 @@ export const EnchantmentChecklistModal: React.FC<EnchantmentChecklistModalProps>
               const isPlaced = placedEnchantmentIds.has(ench.id);
               const isPlanned = plannedEnchantmentIds.has(ench.id);
               const isHidden = hiddenEnchantmentIds.has(ench.id);
+              const odds = getEnchantmentRollOdds(ench);
 
               return (
                 <div
@@ -109,14 +110,30 @@ export const EnchantmentChecklistModal: React.FC<EnchantmentChecklistModalProps>
                     isPlaced ? 'is-placed' : isPlanned ? 'is-planned' : ''
                   }`}
                   style={isHidden ? { opacity: 0.6 } : undefined}
+                  title={`${odds.pct} per Novice reroll (1 in ${odds.oneIn})${
+                    ench.exclusiveWith?.length ? ` · Exclusive with ${ench.exclusiveWith.join(', ')}` : ''
+                  }`}
                 >
                   <div style={{ minWidth: 0 }}>
                     <div style={{ fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {ench.name}
                     </div>
                     <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
-                      {ench.category} · {ench.appliesTo}
+                      {ench.category} · {odds.pct} roll{ench.editionNote ? ` · ${ench.editionNote}` : ''}
                     </div>
+                    {ench.exclusiveWith?.length ? (
+                      <div
+                        style={{
+                          fontSize: 10.5,
+                          color: 'var(--accent-blue-bright)',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                      >
+                        Excl: {ench.exclusiveWith.join(', ')}
+                      </div>
+                    ) : null}
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>

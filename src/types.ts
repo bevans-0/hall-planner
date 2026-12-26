@@ -32,6 +32,8 @@ export interface EnchantmentInfo {
   appliesTo: string;
   emeraldRange: string;
   librarianTradable: boolean;
+  exclusiveWith?: string[];
+  editionNote?: string;
   keywords: string[];
 }
 
@@ -42,6 +44,7 @@ export interface TradeInfo {
   tier: VillagerTier;
   direction: 'sell-to-villager' | 'buy-from-villager';
   cost: string;
+  rollOdds: string;
   inputIcon: string;
   outputIcon: string;
   keywords: string[];

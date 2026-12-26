@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Check, Plus, Trash2, X } from 'lucide-react';
-import { MAX_ENCHANTMENTS, PROFESSION_MAP, PROFESSIONS } from '../data/minecraftTrades';
+import { getEnchantmentRollOdds, MAX_ENCHANTMENTS, PROFESSION_MAP, PROFESSIONS } from '../data/minecraftTrades';
 import type { PlannedTrade, ProfessionId, VillagerAssignment } from '../types';
 import { uid } from '../utils/hallHelpers';
 
@@ -35,15 +35,18 @@ export const VillagerEditorModal: React.FC<VillagerEditorModalProps> = ({
           !q ||
           e.name.toLowerCase().includes(q) ||
           e.keywords.some((k) => k.includes(q))
-      ).map((e) => ({
-        key: `ench-${e.id}`,
-        label: e.name,
-        kind: 'enchantment' as const,
-        refId: e.id,
-        priceNote: e.emeraldRange === 'Loot Only' ? 'Loot' : `${e.emeraldRange} Em`,
-        inputIcon: './mc-icons/emerald.png',
-        outputIcon: './mc-icons/enchanted_book.png',
-      }));
+      ).map((e) => {
+        const odds = getEnchantmentRollOdds(e);
+        return {
+          key: `ench-${e.id}`,
+          label: e.name,
+          kind: 'enchantment' as const,
+          refId: e.id,
+          priceNote: `${e.emeraldRange === 'Loot Only' ? 'Loot' : `${e.emeraldRange} Em`} · ${odds.pct}`,
+          inputIcon: './mc-icons/emerald.png',
+          outputIcon: './mc-icons/enchanted_book.png',
+        };
+      });
       const libTrades = prof.trades
         .filter((t) => !q || t.name.toLowerCase().includes(q))
         .map((t) => ({
@@ -51,7 +54,7 @@ export const VillagerEditorModal: React.FC<VillagerEditorModalProps> = ({
           label: t.name,
           kind: 'trade' as const,
           refId: t.id,
-          priceNote: t.cost,
+          priceNote: `${t.cost} · ${t.rollOdds}`,
           inputIcon: t.inputIcon,
           outputIcon: t.outputIcon,
         }));
@@ -70,7 +73,7 @@ export const VillagerEditorModal: React.FC<VillagerEditorModalProps> = ({
         label: t.name,
         kind: 'trade' as const,
         refId: t.id,
-        priceNote: t.cost,
+        priceNote: `${t.tier} · ${t.cost} · ${t.rollOdds}`,
         inputIcon: t.inputIcon,
         outputIcon: t.outputIcon,
       }));

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Check, Eye, EyeOff, GripVertical, Plus, Search, X } from 'lucide-react';
-import { MAX_ENCHANTMENTS, PROFESSIONS } from '../data/minecraftTrades';
+import { getEnchantmentRollOdds, MAX_ENCHANTMENTS, PROFESSIONS } from '../data/minecraftTrades';
 import type { DragPayload, EnchantmentCategory, ProfessionId } from '../types';
 
 interface TradeCatalogProps {
@@ -184,6 +184,16 @@ export const TradeCatalog: React.FC<TradeCatalogProps> = ({
             const isPlaced = placedEnchantmentIds.has(ench.id);
             const isPlanned = plannedEnchantmentIds.has(ench.id);
             const isHidden = hiddenEnchantmentIds.has(ench.id);
+            const odds = getEnchantmentRollOdds(ench);
+            const exclText = ench.exclusiveWith?.length
+              ? `Excl: ${ench.exclusiveWith.join(', ')}`
+              : null;
+            const metaParts = [
+              ench.appliesTo,
+              `${ench.emeraldRange} Em`,
+              `${odds.pct} roll`,
+              ench.editionNote,
+            ].filter(Boolean);
             const payload: DragPayload = {
               source: 'palette-enchantment',
               professionId: 'librarian',
@@ -197,7 +207,7 @@ export const TradeCatalog: React.FC<TradeCatalogProps> = ({
                 style={isHidden ? { opacity: 0.55 } : undefined}
                 draggable
                 onDragStart={(e) => onDragStartPayload(e, payload)}
-                title={`Drag ${ench.name} (Librarian) to a slot`}
+                title={`Drag ${ench.name} (Librarian) to a slot · ${odds.pct} per Novice reroll (1 in ${odds.oneIn})`}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
                   <GripVertical size={14} color="var(--text-muted)" style={{ flexShrink: 0 }} />
@@ -210,9 +220,18 @@ export const TradeCatalog: React.FC<TradeCatalogProps> = ({
                     <div className="draggable-item-title">
                       <span>{ench.name}</span>
                     </div>
-                    <div className="draggable-item-sub">
-                      {ench.appliesTo} · {ench.emeraldRange} Em
+                    <div className="draggable-item-sub" title={metaParts.join(' · ')}>
+                      {metaParts.join(' · ')}
                     </div>
+                    {exclText && (
+                      <div
+                        className="draggable-item-sub"
+                        style={{ color: 'var(--accent-blue-bright)' }}
+                        title={exclText}
+                      >
+                        {exclText}
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -273,7 +292,7 @@ export const TradeCatalog: React.FC<TradeCatalogProps> = ({
                   <div className="draggable-item-main">
                     <div className="draggable-item-title">{trade.name}</div>
                     <div className="draggable-item-sub">
-                      {prof.name} · {trade.tier} · {trade.cost}
+                      {prof.name} · {trade.tier} · {trade.cost} · {trade.rollOdds} roll
                     </div>
                   </div>
                 </div>
