@@ -521,10 +521,10 @@ textarea {
 .hall-scroll {
   flex: 1;
   overflow-y: auto;
-  padding: 16px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 8px;
 }
 
 /* Bay Card */
@@ -532,35 +532,35 @@ textarea {
   background: var(--bg-panel);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 12px 14px 14px;
+  padding: 8px 10px 10px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
 .bay-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .bay-title-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .bay-name-input {
   background: transparent;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  padding: 3px 6px;
-  font-size: 14.5px;
+  padding: 2px 5px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--text-strong);
-  min-width: 200px;
+  min-width: 170px;
 }
 
 .bay-name-input:hover,
@@ -588,18 +588,18 @@ textarea {
 }
 
 .capacity-label {
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--text-muted);
-  padding: 0 6px;
+  padding: 0 5px;
 }
 
 .capacity-btn {
   border: none;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
-  padding: 3px 8px;
+  padding: 2px 6px;
   border-radius: 3px;
   cursor: pointer;
 }
@@ -612,7 +612,7 @@ textarea {
 /* Slots Grid */
 .slots-grid {
   display: grid;
-  gap: 10px;
+  gap: 7px;
 }
 
 .slots-grid.cap-1 {
@@ -650,7 +650,7 @@ textarea {
   border-radius: var(--radius-md);
   border: 1px dashed var(--border-strong);
   background: var(--bg-slot-empty);
-  min-height: 148px;
+  min-height: 112px;
   display: flex;
   flex-direction: column;
 }
@@ -683,9 +683,9 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 5px 9px;
+  padding: 3px 7px;
   border-bottom: 1px solid var(--border-subtle);
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--text-muted);
 }
 
@@ -695,11 +695,11 @@ textarea {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 14px;
+  gap: 3px;
+  padding: 8px;
   text-align: center;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 11px;
 }
 
 /* Villager Card */
@@ -707,8 +707,8 @@ textarea {
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 9px;
-  gap: 8px;
+  padding: 6px 7px;
+  gap: 5px;
   cursor: grab;
 }
 
@@ -720,19 +720,19 @@ textarea {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
 
 .villager-prof-badge {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   min-width: 0;
 }
 
 .prof-avatar {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   border-radius: var(--radius-sm);
   display: grid;
   place-items: center;
@@ -740,7 +740,7 @@ textarea {
 }
 
 .villager-title {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--text-strong);
   white-space: nowrap;
@@ -749,20 +749,20 @@ textarea {
 }
 
 .villager-sub {
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--text-secondary);
 }
 
 .placed-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 8px;
+  gap: 3px;
+  padding: 2px 6px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-strong);
   background: var(--bg-app);
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
   cursor: pointer;
   flex-shrink: 0;
@@ -782,7 +782,7 @@ textarea {
 .trades-list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   flex: 1;
 }
 
@@ -790,12 +790,12 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  padding: 4px 6px;
+  gap: 5px;
+  padding: 2px 5px;
   border-radius: var(--radius-sm);
   background: var(--bg-app);
   border: 1px solid var(--border-subtle);
-  font-size: 11.5px;
+  font-size: 11px;
 }
 
 .trade-pill-label {
@@ -806,7 +806,7 @@ textarea {
 }
 
 .trade-pill-price {
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--accent-blue-bright);
   flex-shrink: 0;
 }
@@ -815,8 +815,8 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  padding-top: 4px;
+  gap: 4px;
+  padding-top: 3px;
   border-top: 1px solid var(--border-subtle);
 }
 
