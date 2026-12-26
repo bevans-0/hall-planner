@@ -216,6 +216,36 @@ export const MAX_ENCHANTMENTS: EnchantmentInfo[] = [
     librarianTradable: true,
     keywords: ['sweeping edge', 'sweep', 'mob farm', 'sword'],
   },
+  {
+    id: 'density-5',
+    name: 'Density V',
+    maxLevel: 'V',
+    category: 'Weapon',
+    appliesTo: 'Mace',
+    emeraldRange: '17–64',
+    librarianTradable: true,
+    keywords: ['density', 'mace', 'smash', 'fall', 'damage'],
+  },
+  {
+    id: 'breach-4',
+    name: 'Breach IV',
+    maxLevel: 'IV',
+    category: 'Weapon',
+    appliesTo: 'Mace',
+    emeraldRange: '14–52',
+    librarianTradable: true,
+    keywords: ['breach', 'mace', 'armor', 'pierce'],
+  },
+  {
+    id: 'lunge-3',
+    name: 'Lunge III',
+    maxLevel: 'III',
+    category: 'Weapon',
+    appliesTo: 'Spear',
+    emeraldRange: '11–39',
+    librarianTradable: true,
+    keywords: ['lunge', 'spear', 'dash', 'jab'],
+  },
 
   // Tools
   {
