@@ -3,7 +3,6 @@ import {
   BookOpen,
   Download,
   Plus,
-  RotateCcw,
   Search,
   Upload,
   X,
@@ -12,7 +11,7 @@ import { EnchantmentChecklistModal } from './components/EnchantmentChecklistModa
 import { SwapperBayCard } from './components/SwapperBayCard';
 import { TradeCatalog } from './components/TradeCatalog';
 import { VillagerEditorModal } from './components/VillagerEditorModal';
-import { BLANK_HALL_PRESET, STARTER_HALL_PRESET } from './data/presets';
+import { BLANK_HALL_PRESET } from './data/presets';
 import type {
   DragPayload,
   SwapperCapacity,
@@ -428,16 +427,6 @@ export function App() {
               style={{ display: 'none' }}
               onChange={handleImportFile}
             />
-
-            <button
-              type="button"
-              className="btn"
-              onClick={() => setHall(STARTER_HALL_PRESET)}
-              title="Load starter example hall"
-            >
-              <RotateCcw size={14} />
-              Starter
-            </button>
 
             <button
               type="button"
