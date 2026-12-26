@@ -534,10 +534,10 @@ export const PROFESSIONS: ProfessionInfo[] = [
       t('chainmail-helmet', 'armorer', 'Chainmail Helmet', 'Journeyman', 'buy-from-villager', '1 Em', '40%', 'chainmail_helmet', ['chainmail', 'helmet']),
       t('chainmail-chestplate', 'armorer', 'Chainmail Chestplate', 'Journeyman', 'buy-from-villager', '4 Em', '40%', 'chainmail_chestplate', ['chainmail', 'chestplate']),
       t('shield', 'armorer', 'Shield', 'Journeyman', 'buy-from-villager', '5 Em', '40%', 'iron_ingot', ['shield']),
-      t('diamond-leggings', 'armorer', 'Diamond Leggings (Ench.)', 'Expert', 'buy-from-villager', '14–28 Em', '50%', 'diamond_leggings', ['diamond', 'leggings', 'armor'], ['armorer-diamond-boots']),
-      t('diamond-boots', 'armorer', 'Diamond Boots (Ench.)', 'Expert', 'buy-from-villager', '8–22 Em', '50%', 'diamond_boots', ['diamond', 'boots', 'armor'], ['armorer-diamond-leggings']),
-      t('diamond-helmet', 'armorer', 'Diamond Helmet (Ench.)', 'Master', 'buy-from-villager', '13–27 Em', '50%', 'diamond_helmet', ['diamond', 'helmet', 'armor'], ['armorer-diamond-chestplate']),
-      t('diamond-chestplate', 'armorer', 'Diamond Chestplate (Ench.)', 'Master', 'buy-from-villager', '21–35 Em', '50%', 'diamond_chestplate', ['diamond', 'chestplate', 'armor'], ['armorer-diamond-helmet']),
+      t('diamond-leggings', 'armorer', 'Diamond Leggings (Ench.)', 'Expert', 'buy-from-villager', '14–28 Em', '50%', 'diamond_leggings', ['diamond', 'leggings', 'armor']),
+      t('diamond-boots', 'armorer', 'Diamond Boots (Ench.)', 'Expert', 'buy-from-villager', '8–22 Em', '50%', 'diamond_boots', ['diamond', 'boots', 'armor']),
+      t('diamond-helmet', 'armorer', 'Diamond Helmet (Ench.)', 'Master', 'buy-from-villager', '13–27 Em', '50%', 'diamond_helmet', ['diamond', 'helmet', 'armor']),
+      t('diamond-chestplate', 'armorer', 'Diamond Chestplate (Ench.)', 'Master', 'buy-from-villager', '21–35 Em', '50%', 'diamond_chestplate', ['diamond', 'chestplate', 'armor']),
     ],
   },
   {
@@ -776,6 +776,72 @@ export const PROFESSIONS: ProfessionInfo[] = [
     ],
   },
 ];
+
+const EXCLUSIVE_TRADE_GROUPS: string[][] = [
+  // Librarian
+  ['librarian-enchanted-book', 'librarian-bookshelf'],
+  ['librarian-clock', 'librarian-compass'],
+
+  // Armorer
+  ['armorer-iron-helmet', 'armorer-iron-chestplate', 'armorer-iron-leggings', 'armorer-iron-boots'],
+  ['armorer-chainmail-boots', 'armorer-chainmail-leggings'],
+  ['armorer-lava-bucket', 'armorer-diamond-sell'],
+  ['armorer-chainmail-helmet', 'armorer-chainmail-chestplate'],
+  ['armorer-diamond-leggings', 'armorer-diamond-boots'],
+  ['armorer-diamond-helmet', 'armorer-diamond-chestplate'],
+
+  // Weaponsmith
+  ['weaponsmith-iron-axe', 'weaponsmith-iron-sword'],
+
+  // Toolsmith
+  ['toolsmith-stone-axe', 'toolsmith-stone-shovel', 'toolsmith-stone-pickaxe', 'toolsmith-stone-hoe'],
+  ['toolsmith-iron-axe', 'toolsmith-iron-shovel', 'toolsmith-iron-pickaxe'],
+  ['toolsmith-diamond-axe', 'toolsmith-diamond-shovel'],
+
+  // Farmer
+  ['farmer-wheat', 'farmer-potato', 'farmer-carrot', 'farmer-beetroot'],
+  ['farmer-pumpkin-pie', 'farmer-apple'],
+
+  // Fletcher
+  ['fletcher-arrow', 'fletcher-flint-gravel'],
+  ['fletcher-enchanted-crossbow', 'fletcher-tipped-arrow'],
+
+  // Cartographer
+  ['cartographer-woodland-map', 'cartographer-trial-map'],
+
+  // Butcher
+  ['butcher-raw-chicken', 'butcher-raw-porkchop', 'butcher-raw-rabbit'],
+  ['butcher-cooked-porkchop', 'butcher-cooked-chicken'],
+
+  // Leatherworker
+  ['leatherworker-leather-pants', 'leatherworker-leather-tunic'],
+  ['leatherworker-leather-cap', 'leatherworker-leather-boots'],
+
+  // Mason
+  ['mason-granite', 'mason-andesite', 'mason-diorite'],
+  ['mason-quartz-pillar', 'mason-quartz-block'],
+
+  // Shepherd
+  ['shepherd-white-wool', 'shepherd-brown-wool'],
+
+  // Fisherman
+  ['fisherman-string', 'fisherman-coal'],
+  ['fisherman-cod-bucket', 'fisherman-cooked-cod'],
+  ['fisherman-pufferfish', 'fisherman-boat'],
+];
+
+for (const group of EXCLUSIVE_TRADE_GROUPS) {
+  for (const prof of PROFESSIONS) {
+    for (const trade of prof.trades) {
+      if (group.includes(trade.id)) {
+        const others = group.filter((id) => id !== trade.id);
+        trade.exclusiveWith = Array.from(
+          new Set([...(trade.exclusiveWith ?? []), ...others])
+        );
+      }
+    }
+  }
+}
 
 export const PROFESSION_MAP: Record<ProfessionId, ProfessionInfo> = PROFESSIONS.reduce(
   (acc, prof) => {
