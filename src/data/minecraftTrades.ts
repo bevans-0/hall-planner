@@ -474,7 +474,8 @@ const t = (
   cost: string,
   rollOdds: string,
   itemTexture: string,
-  keywords: string[] = []
+  keywords: string[] = [],
+  exclusiveWith?: string[]
 ): TradeInfo => ({
   id: `${professionId}-${id}`,
   professionId,
@@ -483,6 +484,7 @@ const t = (
   direction,
   cost,
   rollOdds,
+  exclusiveWith,
   inputIcon: direction === 'sell-to-villager' ? icon(itemTexture) : icon('emerald'),
   outputIcon: direction === 'sell-to-villager' ? icon('emerald') : icon(itemTexture),
   keywords: [name.toLowerCase(), tier.toLowerCase(), ...keywords],
@@ -532,10 +534,10 @@ export const PROFESSIONS: ProfessionInfo[] = [
       t('chainmail-helmet', 'armorer', 'Chainmail Helmet', 'Journeyman', 'buy-from-villager', '1 Em', '40%', 'chainmail_helmet', ['chainmail', 'helmet']),
       t('chainmail-chestplate', 'armorer', 'Chainmail Chestplate', 'Journeyman', 'buy-from-villager', '4 Em', '40%', 'chainmail_chestplate', ['chainmail', 'chestplate']),
       t('shield', 'armorer', 'Shield', 'Journeyman', 'buy-from-villager', '5 Em', '40%', 'iron_ingot', ['shield']),
-      t('diamond-leggings', 'armorer', 'Diamond Leggings (Ench.)', 'Expert', 'buy-from-villager', '14–28 Em', '100%', 'diamond_leggings', ['diamond', 'leggings', 'armor']),
-      t('diamond-boots', 'armorer', 'Diamond Boots (Ench.)', 'Expert', 'buy-from-villager', '8–22 Em', '100%', 'diamond_boots', ['diamond', 'boots', 'armor']),
-      t('diamond-helmet', 'armorer', 'Diamond Helmet (Ench.)', 'Master', 'buy-from-villager', '13–27 Em', '100%', 'diamond_helmet', ['diamond', 'helmet', 'armor']),
-      t('diamond-chestplate', 'armorer', 'Diamond Chestplate (Ench.)', 'Master', 'buy-from-villager', '21–35 Em', '100%', 'diamond_chestplate', ['diamond', 'chestplate', 'armor']),
+      t('diamond-leggings', 'armorer', 'Diamond Leggings (Ench.)', 'Expert', 'buy-from-villager', '14–28 Em', '50%', 'diamond_leggings', ['diamond', 'leggings', 'armor'], ['armorer-diamond-boots']),
+      t('diamond-boots', 'armorer', 'Diamond Boots (Ench.)', 'Expert', 'buy-from-villager', '8–22 Em', '50%', 'diamond_boots', ['diamond', 'boots', 'armor'], ['armorer-diamond-leggings']),
+      t('diamond-helmet', 'armorer', 'Diamond Helmet (Ench.)', 'Master', 'buy-from-villager', '13–27 Em', '50%', 'diamond_helmet', ['diamond', 'helmet', 'armor'], ['armorer-diamond-chestplate']),
+      t('diamond-chestplate', 'armorer', 'Diamond Chestplate (Ench.)', 'Master', 'buy-from-villager', '21–35 Em', '50%', 'diamond_chestplate', ['diamond', 'chestplate', 'armor'], ['armorer-diamond-helmet']),
     ],
   },
   {

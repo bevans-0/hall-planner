@@ -21,6 +21,7 @@ import type {
 import {
   createAssignmentFromPayload,
   createEmptyBay,
+  getTradeConflictReason,
   loadHallState,
   resizeBayCapacity,
   saveHallState,
@@ -285,10 +286,12 @@ export function App() {
             : null;
 
         if (!newTrade) return prev;
-        const alreadyHas = existing.trades.some(
-          (t) => t.refId === newTrade.refId && t.label === newTrade.label
+        const conflictReason = getTradeConflictReason(
+          existing.professionId,
+          existing.trades,
+          newTrade
         );
-        if (alreadyHas) return prev;
+        if (conflictReason) return prev;
 
         const updatedVillager: VillagerAssignment = {
           ...existing,

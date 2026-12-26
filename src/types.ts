@@ -45,6 +45,7 @@ export interface TradeInfo {
   direction: 'sell-to-villager' | 'buy-from-villager';
   cost: string;
   rollOdds: string;
+  exclusiveWith?: string[];
   inputIcon: string;
   outputIcon: string;
   keywords: string[];

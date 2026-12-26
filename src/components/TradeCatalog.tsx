@@ -294,6 +294,16 @@ export const TradeCatalog: React.FC<TradeCatalogProps> = ({
                     <div className="draggable-item-sub">
                       {prof.name} · {trade.tier} · {trade.cost} · {trade.rollOdds} roll
                     </div>
+                    {trade.exclusiveWith?.length ? (
+                      <div
+                        className="draggable-item-sub"
+                        style={{ color: 'var(--accent-blue-bright)' }}
+                      >
+                        Excl: {trade.exclusiveWith
+                          .map((id) => prof.trades.find((item) => item.id === id)?.name ?? id)
+                          .join(', ')}
+                      </div>
+                    ) : null}
                   </div>
                 </div>
 

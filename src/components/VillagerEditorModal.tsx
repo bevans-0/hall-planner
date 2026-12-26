@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Check, Plus, Trash2, X } from 'lucide-react';
 import { getEnchantmentRollOdds, MAX_ENCHANTMENTS, PROFESSION_MAP, PROFESSIONS } from '../data/minecraftTrades';
 import type { PlannedTrade, ProfessionId, VillagerAssignment } from '../types';
-import { uid } from '../utils/hallHelpers';
+import { getTradeConflictReason, uid } from '../utils/hallHelpers';
 
 interface VillagerEditorModalProps {
   villager: VillagerAssignment;
@@ -256,19 +256,24 @@ export const VillagerEditorModal: React.FC<VillagerEditorModalProps> = ({
               }}
             >
               {availableOptions.map((opt) => {
-                const already = draft.trades.some(
-                  (t) => t.refId === opt.refId && t.label === opt.label
+                const conflictReason = getTradeConflictReason(
+                  draft.professionId,
+                  draft.trades,
+                  opt
                 );
+                const already = conflictReason === 'Already on this villager';
+                const blocked = Boolean(conflictReason);
                 return (
                   <button
                     key={opt.key}
                     type="button"
-                    disabled={already}
+                    disabled={blocked}
                     onClick={() => addTrade(opt)}
                     className="draggable-item"
+                    title={conflictReason ?? `Add ${opt.label}`}
                     style={{
-                      cursor: already ? 'default' : 'pointer',
-                      opacity: already ? 0.5 : 1,
+                      cursor: blocked ? 'not-allowed' : 'pointer',
+                      opacity: blocked ? 0.45 : 1,
                       padding: '6px 10px',
                     }}
                   >
@@ -281,8 +286,14 @@ export const VillagerEditorModal: React.FC<VillagerEditorModalProps> = ({
                       <span style={{ fontSize: 12.5, fontWeight: 500 }}>{opt.label}</span>
                     </span>
                     <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, color: 'var(--text-secondary)' }}>
-                      {opt.priceNote}
-                      {already ? <Check size={13} color="var(--accent-emerald)" /> : <Plus size={13} />}
+                      {conflictReason && !already ? (
+                        <span style={{ color: 'var(--accent-amber)', fontSize: 10.5 }}>
+                          {conflictReason}
+                        </span>
+                      ) : (
+                        opt.priceNote
+                      )}
+                      {already ? <Check size={13} color="var(--accent-emerald)" /> : !blocked ? <Plus size={13} /> : null}
                     </span>
                   </button>
                 );

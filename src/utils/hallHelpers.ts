@@ -2,6 +2,7 @@ import type {
   DragPayload,
   HallBay,
   PlannedTrade,
+  ProfessionId,
   SwapperCapacity,
   TradingHallState,
   VillagerAssignment,
@@ -89,6 +90,55 @@ export function loadHallState(fallback: TradingHallState): TradingHallState {
   } catch {
     return fallback;
   }
+}
+
+export function getTradeConflictReason(
+  professionId: ProfessionId,
+  existingTrades: PlannedTrade[],
+  candidate: { kind: 'enchantment' | 'trade'; refId?: string; label: string }
+): string | null {
+  if (
+    existingTrades.some(
+      (t) => t.refId === candidate.refId && t.label === candidate.label
+    )
+  ) {
+    return 'Already on this villager';
+  }
+
+  if (candidate.kind === 'enchantment') {
+    const bookCount = existingTrades.filter((t) => t.kind === 'enchantment').length;
+    if (bookCount >= 4) {
+      return 'Max 4 enchanted books per Librarian';
+    }
+    return null;
+  }
+
+  const prof = PROFESSION_MAP[professionId];
+  if (!prof || !candidate.refId) return null;
+
+  const candidateTrade = prof.trades.find((t) => t.id === candidate.refId);
+  if (!candidateTrade) return null;
+
+  if (candidateTrade.exclusiveWith?.length) {
+    const conflict = existingTrades.find(
+      (t) => t.refId && candidateTrade.exclusiveWith?.includes(t.refId)
+    );
+    if (conflict) {
+      return `Exclusive with ${conflict.label}`;
+    }
+  }
+
+  const sameTierCount = existingTrades.filter((t) => {
+    if (t.kind !== 'trade' || !t.refId) return false;
+    const tr = prof.trades.find((item) => item.id === t.refId);
+    return tr?.tier === candidateTrade.tier;
+  }).length;
+
+  if (sameTierCount >= 2) {
+    return `Max 2 ${candidateTrade.tier} trades per villager`;
+  }
+
+  return null;
 }
 
 export function saveHallState(state: TradingHallState): void {
